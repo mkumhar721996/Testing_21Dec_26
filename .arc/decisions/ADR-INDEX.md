@@ -18,3 +18,4 @@ One line per decision — the rule, not the reasoning. Read the full ADR (`.arc/
 | ADR-0010 | integration_surface | accepted | The Defect API handles subscription billing for customer organisations through Stripe and PayPal; clients never call them directly. |
 | ADR-0011 | cross_cutting | accepted | Confidential business data is encrypted in transit and at rest. |
 | ADR-0012 | cross_cutting | accepted | Every document carries an organisation ID, and the Defect API scopes every read and write to the caller's organisation. |
+| ADR-0013 | cross_cutting | accepted | React Native |
