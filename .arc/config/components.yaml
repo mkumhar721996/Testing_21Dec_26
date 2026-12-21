@@ -1,0 +1,133 @@
+version: 2
+components:
+  comp_web_app:
+    name: Web App
+    repo_ref: conn-github-f695b42b44444ed4b0683cfea862bd59
+    kind: web_ui
+    directory: apps/web
+    integrations:
+    - to: comp_defect_api
+      interaction: sync
+      via: http
+      auth:
+        scheme: oidc
+        idp: comp_identity_provider
+      status: planned
+      evidence: 'API style: REST'
+      label: HTTPS/JSON
+    - to: comp_identity_provider
+      interaction: sync
+      via: https
+      status: planned
+      evidence: Cognito
+      label: OIDC sign-in
+    rule: The web client talks to the backend only through the Defect API over REST.
+    adr: ADR-0001
+    stack:
+      choices:
+        language: TypeScript
+        framework: Next.js (React)
+        package_manager: pnpm
+        testing_tool_e2e: Playwright
+        testing_tool_unit: Vitest
+      notes: Proposed
+  comp_mobile_app:
+    name: Mobile App
+    repo_ref: conn-github-f695b42b44444ed4b0683cfea862bd59
+    kind: mobile
+    directory: apps/mobile
+    integrations:
+    - to: comp_defect_api
+      interaction: sync
+      via: http
+      auth:
+        scheme: oidc
+        idp: comp_identity_provider
+      status: planned
+      evidence: 'API style: REST'
+      label: HTTPS/JSON
+    - to: comp_identity_provider
+      interaction: sync
+      via: https
+      status: planned
+      evidence: Cognito
+      label: OIDC sign-in
+    rule: The mobile client talks to the backend only through the Defect API over
+      REST.
+    adr: ADR-0002
+    stack:
+      choices:
+        language: TypeScript
+        framework: React Native
+        package_manager: pnpm
+        testing_tool_e2e: Detox
+        testing_tool_unit: Jest
+      notes: Proposed; Flutter is the open alternative
+  comp_defect_api:
+    name: Defect API
+    repo_ref: conn-github-f695b42b44444ed4b0683cfea862bd59
+    kind: api_service
+    directory: services/defect-api
+    integrations:
+    - to: comp_defect_database
+      interaction: sync
+      via: mongodb
+      status: planned
+      evidence: 'Datastore(s): MongoDB'
+      label: MongoDB wire
+    - to: comp_payment_provider
+      interaction: sync
+      via: https
+      status: planned
+      evidence: 'Integrations: Stripe; PayPal'
+      label: HTTPS/JSON
+    rule: All defect data is read and written through the Defect API's REST endpoints.
+    adr: ADR-0003
+    stack:
+      choices:
+        database: MongoDB (Defect Database)
+        language: Java
+        framework: Spring Boot
+        package_manager: Maven
+        testing_tool_e2e: REST Assured
+        testing_tool_unit: JUnit 5
+  comp_defect_database:
+    name: Defect Database
+    repo_ref: conn-github-f695b42b44444ed4b0683cfea862bd59
+    kind: managed_service
+    layer: data
+    rule: Defect data is stored in MongoDB Atlas and accessed only by the Defect API.
+    adr: ADR-0004
+    stack:
+      choices:
+        managed_service: MongoDB Atlas
+  comp_identity_provider:
+    name: Identity Provider
+    repo_ref: conn-github-f695b42b44444ed4b0683cfea862bd59
+    kind: managed_service
+    identity:
+      provider: cognito
+      hosting: managed
+      protocols:
+      - oidc
+      - oauth2
+      - jwt
+      user_store: provider
+    layer: external
+    rule: Users authenticate through Cognito; the API accepts only Cognito-issued
+      tokens.
+    adr: ADR-0005
+    stack:
+      choices:
+        managed_service: Amazon Cognito
+  comp_payment_provider:
+    name: Payment Provider
+    repo_ref: conn-github-f695b42b44444ed4b0683cfea862bd59
+    kind: managed_service
+    layer: external
+    rule: Payments are made only through Stripe or PayPal, called from the Defect
+      API.
+    adr: ADR-0006
+    stack:
+      choices:
+        managed_service: Stripe and PayPal
