@@ -1,0 +1,202 @@
+schema: 1
+revision: 1
+based_on:
+  revision: null
+  ref: ''
+provenance:
+  source: architecture-bootstrap
+  work_item_id: TESTING-21DEC-26-CHORE-002
+  run_id: run_8ecf35b090df
+  ref: run:run_8ecf35b090df
+nodes:
+- id: component:defect-api
+  name: Defect API
+  kind: api_service
+  layer: ''
+  repo: conn-github-f695b42b44444ed4b0683cfea862bd59
+  directory: services/defect-api
+  owner: ''
+  tech:
+    database: MongoDB (Defect Database)
+    framework: Spring Boot
+    language: Java
+    package_manager: Maven
+    testing_tool_e2e: REST Assured
+    testing_tool_unit: JUnit 5
+  responsibility: REST API owning defect lifecycle, projects, comments, attachments and background jobs
+    (notifications, reports); the only writer of the defect database; built in Java with Spring Boot.
+  serves: []
+  rule: All defect data is read and written through the Defect API's REST endpoints.
+  adrs:
+  - ADR-0003
+  status: existing
+  external: false
+- id: component:defect-database
+  name: Defect Database
+  kind: managed_service
+  layer: data
+  repo: conn-github-f695b42b44444ed4b0683cfea862bd59
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: MongoDB Atlas
+  responsibility: Document store for defects and related data; MongoDB Atlas hosted on AWS ap-southeast-1.
+  serves: []
+  rule: Defect data is stored in MongoDB Atlas and accessed only by the Defect API.
+  adrs:
+  - ADR-0004
+  status: existing
+  external: false
+- id: component:identity-provider
+  name: Identity Provider
+  kind: managed_service
+  layer: external
+  repo: conn-github-f695b42b44444ed4b0683cfea862bd59
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: Amazon Cognito
+  responsibility: Hosted sign-in and user pool for web and mobile users; Amazon Cognito.
+  serves: []
+  rule: Users authenticate through Cognito; the API accepts only Cognito-issued tokens.
+  adrs:
+  - ADR-0005
+  status: existing
+  external: false
+- id: component:mobile-app
+  name: Mobile App
+  kind: mobile
+  layer: ''
+  repo: conn-github-f695b42b44444ed4b0683cfea862bd59
+  directory: apps/mobile
+  owner: ''
+  tech:
+    framework: React Native
+    language: TypeScript
+    package_manager: pnpm
+    testing_tool_e2e: Detox
+    testing_tool_unit: Jest
+  responsibility: Mobile client (iOS/Android) for reporting and following defects; built with React Native.
+  serves: []
+  rule: The mobile client talks to the backend only through the Defect API over REST.
+  adrs:
+  - ADR-0002
+  status: existing
+  external: false
+- id: component:payment-provider
+  name: Payment Provider
+  kind: managed_service
+  layer: external
+  repo: conn-github-f695b42b44444ed4b0683cfea862bd59
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: Stripe and PayPal
+  responsibility: Hosted payment processing via Stripe and PayPal.
+  serves: []
+  rule: Payments are made only through Stripe or PayPal, called from the Defect API.
+  adrs:
+  - ADR-0006
+  status: existing
+  external: false
+- id: component:web-app
+  name: Web App
+  kind: web_ui
+  layer: ''
+  repo: conn-github-f695b42b44444ed4b0683cfea862bd59
+  directory: apps/web
+  owner: ''
+  tech:
+    framework: Next.js (React)
+    language: TypeScript
+    package_manager: pnpm
+    testing_tool_e2e: Playwright
+    testing_tool_unit: Vitest
+  responsibility: Browser client for logging, triaging, assigning and tracking defects; built with Next.js
+    (React).
+  serves: []
+  rule: The web client talks to the backend only through the Defect API over REST.
+  adrs:
+  - ADR-0001
+  status: existing
+  external: false
+edges:
+- id: component:defect-api>component:defect-database
+  from: component:defect-api
+  to: component:defect-database
+  kind: sync
+  protocol: ''
+  direction: forward
+  label: MongoDB wire
+  status: planned
+  adrs:
+  - ADR-0003
+  - ADR-0004
+- id: component:defect-api>component:payment-provider
+  from: component:defect-api
+  to: component:payment-provider
+  kind: sync
+  protocol: https
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0003
+  - ADR-0006
+- id: component:mobile-app>component:defect-api
+  from: component:mobile-app
+  to: component:defect-api
+  kind: sync
+  protocol: http
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0002
+  - ADR-0003
+- id: component:mobile-app>component:identity-provider
+  from: component:mobile-app
+  to: component:identity-provider
+  kind: sync
+  protocol: https
+  direction: forward
+  label: OIDC sign-in
+  status: planned
+  adrs:
+  - ADR-0002
+  - ADR-0005
+- id: component:web-app>component:defect-api
+  from: component:web-app
+  to: component:defect-api
+  kind: sync
+  protocol: http
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0001
+  - ADR-0003
+- id: component:web-app>component:identity-provider
+  from: component:web-app
+  to: component:identity-provider
+  kind: sync
+  protocol: https
+  direction: forward
+  label: OIDC sign-in
+  status: planned
+  adrs:
+  - ADR-0001
+  - ADR-0005
+boundaries: []
+history:
+- revision: 1
+  based_on:
+    revision: null
+    ref: ''
+  source: architecture-bootstrap
+  work_item_id: TESTING-21DEC-26-CHORE-002
+  run_id: run_8ecf35b090df
+  ref: run:run_8ecf35b090df
+  at: '2026-12-21T04:20:46.204331+00:00'
+  by: usr_664163e8e635
+  summary: First version
